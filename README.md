@@ -20,7 +20,7 @@ The writes go through calibre's own API, after a backup.
 ## Install
 
 ```bash
-git clone https://github.com/therealshakil/calibre ~/Projects/calibre
+git clone https://github.com/therealshakil/skill-calibre ~/Projects/calibre
 ln -s ~/Projects/calibre ~/.claude/skills/calibre
 mkdir -p ~/.config/calibre-skill
 cp ~/Projects/calibre/config.example.json ~/.config/calibre-skill/config.json
