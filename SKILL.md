@@ -24,6 +24,9 @@ Use one command per call, with no `cd`, chaining, `$vars` or command substitutio
 
 1. Run `python3 -I ~/.claude/skills/calibre/calibre_tool.py pending`.
    It lists the books with no shelf, along with their old tags, blurb and a rule-based suggestion.
+   It also lists shelved books whose tags drifted outside the vocabulary, usually after calibre's "Download metadata", marked `drift`.
+   For those, the suggestion keeps the book's own vocabulary tags and shelf and drops the strays.
+   Don't table them one by one: say how many drifted, and fold the cleanup into the same yes.
    If the list is empty, say so in one line and stop.
 2. Decide each book, starting from the suggestion.
    The rules only know the authors in `region_authors`, so use what you know about each book and its author too.

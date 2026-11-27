@@ -3,7 +3,8 @@
 Config: ~/.config/calibre-skill/config.json if present, else config.example.json beside this file.
 
 Read-only (python3 -I calibre_tool.py <cmd>):
-  pending [--all]        books with no shelf (or all books) as JSON, each with a rule-based suggestion
+  pending [--all]        books with no shelf, plus shelved books whose tags drifted outside the
+                         vocabulary (marked "drift"), as JSON with a suggestion each; --all lists every book
   survey                 possible duplicate authors and books
   running                print "open" if the calibre app or server is running
 
@@ -102,12 +103,18 @@ def cmd_pending(show_all):
       from books b order by b.id"""
     out = {}
     for i, title, authors, tags, shelf, fmts, blurb in c.execute(q):
-        if shelf and not show_all: continue
         old = [x for x in (tags or "").split(" || ") if x]
         if CFG.get("news_tag") in old:
             if not shelf:
                 out[i] = {"title": title, "news": True, "suggest": {"shelf": CFG["news_shelf"]}}
             continue
+        stray = [x for x in old if x not in VOCAB]
+        if shelf and stray and not show_all:
+            # shelved, but tags drifted back (e.g. after "Download metadata"): keep its own tags + shelf
+            out[i] = {"title": title, "authors": authors, "drift": stray, "current_shelf": shelf,
+                      "suggest": {"tags": sorted(x for x in old if x in VOCAB), "shelf": shelf}}
+            continue
+        if shelf and not show_all: continue
         tg, sh = suggest(title, authors or "", old, fmts)
         out[i] = {"title": title, "authors": authors, "old_tags": old, "current_shelf": shelf,
                   "blurb": re.sub(r"<[^>]+>", " ", blurb or "")[:300].strip(),
