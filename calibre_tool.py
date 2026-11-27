@@ -137,6 +137,7 @@ def cmd_survey():
         if len(v) > 1: print("  " + " | ".join(v))
     for n, b in c.execute("select name, count(*) from authors a join books_authors_link l on l.author=a.id "
                           "where name like '%|%' or name like '%;%' or (name = upper(name) collate binary and length(name) > 3) group by a.id"):
+        if re.search(r"\| (Jr|Sr|II|III|IV)\.?$", n): continue  # "Name, Jr." is stored as "Name| Jr."
         print(f"  odd name: {n} ({b})")
     news = CFG.get("news_tag", "News")
     g = defaultdict(list)
@@ -145,8 +146,10 @@ def cmd_survey():
         if re.search(r"#\d+$", t): continue  # numbered series issues
         g[norm(re.split(r"[:(\[]", t)[0])].append(f"#{i} {t[:60]}")
     print("Possible duplicate books:")
+    known = [set(x) for x in CFG.get("not_duplicates", [])]
     for v in g.values():
-        if len(v) > 1: print("  " + " | ".join(v))
+        ids = {int(x.split()[0][1:]) for x in v}
+        if len(v) > 1 and not any(ids <= k for k in known): print("  " + " | ".join(v))
     stray = [n for (n,) in c.execute("select name from tags") if n not in VOCAB and n != news]
     print(f"Tags outside the vocabulary: {len(stray)} (news-source tags are expected)")
 

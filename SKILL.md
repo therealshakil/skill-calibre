@@ -55,7 +55,8 @@ Rules are checked in order, first match wins, and the last rule is the catch-all
 Run `python3 -I ~/.claude/skills/calibre/calibre_tool.py survey`.
 Report possible duplicate authors, odd names, possible duplicate books and stray tags, then propose fixes as a short list.
 An author merge is a rename to the existing name through calibre's API (`rename_items`), done with a small `calibre-debug` script, and only after a yes.
-Never delete a book.
+Never delete a book without a yes. Agreed removals go to calibre's trash bin (`remove_books(..., permanent=False)`); to keep both formats of a duplicate, move one onto the other first with `add_format`.
+Books the person confirms are not duplicates go in `not_duplicates` in the config (lists of book ids), so tidy stops showing them.
 Show the duplicates, and the person decides which copy stays.
 
 ## Mode: suggest

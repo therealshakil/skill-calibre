@@ -62,6 +62,8 @@
     ["contemporary", "contemporary|21st century"]
   ],
 
+  "not_duplicates": [],
+
   "virtual_libraries": {
     "Reading List": "#reading:\"=Reading List\"",
     "Magazines": "tags:\"=News\"",
