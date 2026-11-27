@@ -1,0 +1,74 @@
+{
+  "library": "~/Calibre Library",
+  "shelf_column": "#collection",
+  "reading_column": "#reading",
+  "reading_value": "Reading List",
+  "news_tag": "News",
+  "news_shelf": "Magazines",
+
+  "vocabulary": {
+    "form": ["novel", "stories", "poetry", "essays", "memoir", "drama", "graphic"],
+    "mode": ["literary", "crime", "sf", "fantasy", "horror", "romance", "satire", "young"],
+    "subject": ["history", "politics", "race", "religion", "psychology", "language", "practical"],
+    "region": ["africa", "north-america", "latin-america", "britain", "europe", "asia", "oceania"],
+    "era": ["pre-1900", "20th-c", "contemporary"]
+  },
+
+  "themed_shelves": {
+    "Magazines": "News downloads. Assigned automatically.",
+    "Example Theme": "A hand-picked reading path. Describe what belongs here so Claude can place new books."
+  },
+
+  "shelf_rules": [
+    {"shelf": "Poetry", "any": ["poetry"]},
+    {"shelf": "Crime & Thrillers", "fiction": true, "any": ["crime"]},
+    {"shelf": "Speculative & Strange", "any": ["sf", "fantasy", "horror"]},
+    {"shelf": "Literary Fiction", "fiction": true},
+    {"shelf": "Memoir & Lives", "any": ["memoir"]},
+    {"shelf": "History & Politics", "any": ["history", "politics"]},
+    {"shelf": "Ideas & Essays", "any": ["essays", "psychology", "religion", "race"]},
+    {"shelf": "Odds & Ends"}
+  ],
+
+  "region_authors": {
+    "britain": "Woolf|Orwell|Austen",
+    "latin-america": "Borges|García Márquez"
+  },
+  "religious_authors": "",
+
+  "keyword_rules": [
+    ["stories", "short stor|antholog|folk tales|fairy tales"],
+    ["poetry", "poetry|poems|verse"],
+    ["essays", "\\bessays|literary collections|letters"],
+    ["memoir", "memoir|autobiograph|biograph"],
+    ["drama", "\\bdrama\\b|plays"],
+    ["graphic", "comic|graphic novel|manga"],
+    ["crime", "myster|crime|detective|thriller|suspense|noir|hard-boiled"],
+    ["sf", "science fiction|sci-?fi|dystop|space opera|cyberpunk|apocalyptic"],
+    ["fantasy", "(?<!& )(?<!/)fantasy|paranormal|vampire|steampunk"],
+    ["horror", "horror|ghost"],
+    ["romance", "romance|erotic"],
+    ["satire", "satire|humor|humorous"],
+    ["young", "young adult|juvenile|\\bkids\\b|children|teen"],
+    ["history", "\\bhistory\\b|historical|world war"],
+    ["politics", "politic|government|colonial|imperial"],
+    ["race", "\\brace\\b|racism|discrimination|ethnic studies"],
+    ["religion", "religio|spiritual|theolog"],
+    ["psychology", "psycholog|trauma|self-help|self help|mental"],
+    ["language", "language study|foreign language|phrase|dictionar|grammar|linguistic"],
+    ["practical", "computer|programming|software|cooking|business|management"],
+    ["pre-1900", "19th century|18th century|17th century"],
+    ["20th-c", "20th century|world war"],
+    ["contemporary", "contemporary|21st century"]
+  ],
+
+  "virtual_libraries": {
+    "Reading List": "#reading:\"=Reading List\"",
+    "Magazines": "tags:\"=News\"",
+    "Unsorted": "tags:false"
+  },
+
+  "notes": [
+    "Shelves on the Kobo come from #collection. Set the KoboTouch driver's collections column to #collection and, to add Reading List, its collections template to {#reading}."
+  ]
+}
