@@ -44,10 +44,7 @@ Use one command per call, with no `cd`, chaining, `$vars` or command substitutio
    Then wait, with no timer and no reminders.
 6. Run `calibre-debug -e ~/.claude/skills/calibre/calibre_tool.py -- apply ~/.claude/skills/calibre/runs/decisions.json`.
    Report the counts and the backup path in a line or two.
-7. Run `python3 -I ~/.claude/skills/calibre/calibre_tool.py koreader`, so KOReader's collections move with the shelves.
-   Pass on its one line.
-   If the Kobo isn't connected, say once that `/calibre koreader` catches KOReader up next time it is.
-   The Kobo's own shelves follow when calibre next connects to the Kobo.
+7. The new shelves reach the Kobo at its next USB sync with calibre, in both readers if KOReader is set up (see koreader).
 8. If you placed a new author by your own judgement, add them to `region_authors` in the user config so the rules learn.
    If that config lives in a git repo, commit and push it.
 
@@ -57,13 +54,15 @@ Rules are checked in order, first match wins, and the last rule is the catch-all
 ## Mode: koreader
 
 KOReader keeps its own collections and can't see the Kobo's shelves.
-This mode mirrors them: one KOReader collection per shelf, plus the reading list, for the books on the Kobo.
+This mode is a one-time setup, with the Kobo connected, that makes KOReader follow them.
 
 Run `python3 -I ~/.claude/skills/calibre/calibre_tool.py koreader` and pass on its one line.
-It only reads calibre, so calibre can stay open.
-It writes a shelf list to the Kobo and a small KOReader patch that applies it when KOReader next opens.
+It places a small KOReader patch and names the shelf and reading columns for it.
+At each USB sync, calibre writes `metadata.calibre` to the Kobo with every book's shelf in it.
+When KOReader next opens, the patch turns that into one collection per shelf, plus the reading list.
+So Send to device stays the only step, and both readers get the same shelves.
 The patch replaces only collections named after a shelf; favourites and the person's own collections stay.
-Books calibre sent since its last sync with the Kobo join on the next run.
+Run it again only after the patch itself changes, or to point it at different columns.
 
 ## Mode: tidy
 

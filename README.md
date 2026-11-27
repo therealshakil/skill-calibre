@@ -10,9 +10,9 @@ The writes go through calibre's own API, after a backup.
 - **shelve** (the default): finds books with no shelf yet.
   Claude proposes tags from a fixed vocabulary and one shelf each, and shows you a table.
   Nothing is written until you say yes.
-- **koreader**: mirrors the shelves into KOReader's collections, if you run [KOReader](https://koreader.rocks) on the Kobo.
-  Shelve runs it after each write, so both readers' shelves move together.
-  A small KOReader patch, placed by the command, does the KOReader side.
+- **koreader**: a one-time setup that makes [KOReader](https://koreader.rocks) on the Kobo follow the shelves.
+  It places a small patch that reads the shelves calibre writes to the Kobo at each USB sync.
+  After that, Send to device is the only step, and both readers get the same shelves.
 - **tidy**: finds duplicate authors, odd names and duplicate books.
   Fixes are proposed, never deleted automatically.
 - **suggest**: reading picks from the gaps in your own shelves.
