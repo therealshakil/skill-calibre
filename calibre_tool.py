@@ -7,6 +7,9 @@ Read-only (python3 -I calibre_tool.py <cmd>):
                          vocabulary (marked "drift"), as JSON with a suggestion each; --all lists every book
   survey                 possible duplicate authors and books
   running                print "open" if the calibre app or server is running
+  koreader               mirror the shelves (and reading list) into KOReader on a connected Kobo:
+                         writes .adds/koreader/settings/calibre-shelves.json and the patch that
+                         applies it when KOReader next opens; never touches metadata.db
 
 Writes (calibre-debug -e calibre_tool.py -- <cmd> ...), refused while calibre has the library open:
   apply <decisions.json> set tags / shelf / reading list; backs up metadata.db first
@@ -154,6 +157,59 @@ def cmd_survey():
     print(f"Tags outside the vocabulary: {len(stray)} (news-source tags are expected)")
 
 
+# ---------- KOReader ----------
+def kobo_mount():
+    user = os.path.basename(os.path.expanduser("~"))
+    for m in (CFG.get("kobo_mount"), f"/media/{user}/KOBOeReader", f"/run/media/{user}/KOBOeReader"):
+        if m and os.path.isdir(os.path.join(m, ".kobo")):
+            return m
+    return None
+
+
+def cmd_koreader():
+    m = kobo_mount()
+    if not m:
+        print("The Kobo isn't connected, so KOReader's shelves weren't touched.")
+        return
+    ko = os.path.join(m, ".adds", "koreader")
+    if not os.path.isdir(ko):
+        print("KOReader isn't on this Kobo, so there's nothing to update.")
+        return
+    try:
+        on_device = json.load(open(os.path.join(m, "metadata.calibre"), encoding="utf-8"))
+    except (OSError, ValueError):
+        print("calibre hasn't synced this Kobo yet, so there's no book list to match. Nothing was changed.")
+        return
+    lpath = {b["uuid"]: b["lpath"] for b in on_device if b.get("uuid") and b.get("lpath")}
+
+    c = ro()
+    st, rt = col_table(c, CFG["shelf_column"]), col_table(c, CFG.get("reading_column", ""))
+    reading = f"(select v.value from books_{rt}_link l join {rt} v on v.id=l.value where l.book=b.id)" if rt else "null"
+    q = f"""select b.uuid, b.author_sort, b.sort,
+      (select v.value from books_{st}_link l join {st} v on v.id=l.value where l.book=b.id), {reading}
+      from books b"""
+    shelves = defaultdict(list)
+    for uuid, asort, tsort, shelf, rd in c.execute(q):
+        p = lpath.get(uuid)
+        if not p: continue
+        item = ((asort or "").lower(), (tsort or "").lower(), "/mnt/onboard/" + p)
+        for name in (shelf, rd):
+            if name: shelves[name].append(item)
+    out = {name: [i[2] for i in sorted(v)] for name, v in sorted(shelves.items())}
+
+    settings = os.path.join(ko, "settings")
+    os.makedirs(settings, exist_ok=True)
+    dst = os.path.join(settings, "calibre-shelves.json")
+    with open(dst + ".tmp", "w", encoding="utf-8") as f:
+        json.dump({"shelves": out}, f, ensure_ascii=False, indent=1)
+    os.replace(dst + ".tmp", dst)
+    os.makedirs(os.path.join(ko, "patches"), exist_ok=True)
+    shutil.copyfile(os.path.join(HERE, "koreader", "2-calibre-shelves.lua"),
+                    os.path.join(ko, "patches", "2-calibre-shelves.lua"))
+    books = len({p for v in out.values() for p in v})
+    print(f"KOReader: {len(out)} shelves, {books} books. They'll be under Collections next time KOReader opens.")
+
+
 # ---------- write commands (calibre-debug only) ----------
 def open_db():
     if calibre_open() and os.path.realpath(LIB) == os.path.realpath(os.path.expanduser(CFG["library"])):
@@ -214,5 +270,5 @@ if __name__ == "__main__":
     if not a: print(__doc__); sys.exit(0)
     if a[0] == "running":
         print("open" if calibre_open() else "closed"); sys.exit(0)
-    {"pending": lambda: cmd_pending("--all" in a), "survey": cmd_survey,
+    {"pending": lambda: cmd_pending("--all" in a), "survey": cmd_survey, "koreader": cmd_koreader,
      "apply": lambda: cmd_apply(a[1]), "views": cmd_views, "init": cmd_init}[a[0]]()
